@@ -25,6 +25,20 @@
                 }
             ],
             "preLaunchTask": "C/C++: g++.exe build active file"
+        },
+        {
+            "name": "Debug stock-price (CMake x64-debug)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/out/build/x64-debug/stock-price.exe",
+            "args": [
+                "--ticker",
+                "AAPL",
+                "--interval",
+                "10"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}"
         }
     ],
     "version": "2.0.0"
