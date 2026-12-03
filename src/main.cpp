@@ -3,6 +3,16 @@
 #include <exception>
 #include <iostream>
 
+/**
+ * Configurazione delle dipendenza con vcpkg.json e cmake
+ * 1. Vcpkg è un tool open source sviluppato da Microsoft per la gestione delle dipendenze
+ * 2. cpr e nlohmann-json sono le librerie per le richieste HTTP
+ *
+ * Come aggiungere un paccetto
+ * 1. vcpkg add port <nome-pacchetto> o aggiungere array "depndencies" a vcpkg.json
+ *
+ */
+
 int main(int argc, char *argv[])
 {
     try
