@@ -36,6 +36,11 @@ cli::Config cli::parse_args(int argc, char *argv[])
             config.ticker = std::string(check_next_arg(i, argc, argv, "ticker"));
         }
 
+        else if (current_arg == "--limit")
+        {
+            config.limit = std::stoi(std::string(check_next_arg(i, argc, argv, "limit")));
+        }
+
         else if (current_arg == "--interval")
         {
             std::string_view string_interval = check_next_arg(i, argc, argv, "interval");

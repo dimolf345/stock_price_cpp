@@ -5,7 +5,9 @@
             "--ticker",
             "AAPL",
             "--interval",
-            "10"
+            "10",
+            "--limit",
+            "5"
         ]
     }
 }

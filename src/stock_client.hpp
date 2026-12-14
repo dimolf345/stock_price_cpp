@@ -4,12 +4,20 @@
 #include <string>
 namespace stock_client
 {
+    struct StockQuote
+    {
+        std::string ticker;
+        double price{0.0};
+        std::chrono::system_clock::time_point timestamp{};
+    };
+
     class StockClient
     {
         std::chrono::seconds timeout_{10};
         std::string base_url_;
         std::string user_agent_;
         std::string api_key_;
+        int limit_{1};
 
     public:
         /**
@@ -23,6 +31,7 @@ namespace stock_client
         explicit StockClient(
             std::string api_key,
             std::chrono::seconds req_timeout = std::chrono::seconds{10},
+            int limit = 1,
             std::string agent = "Mozilla/5.0");
 
         void set_api_url(std::string url);
@@ -35,6 +44,7 @@ namespace stock_client
          * Il const a suffisso evita che il metodo modifichi valori della clase
          */
 
-        std::string fetch_data(const std::string &ticker) const;
+        StockQuote fetch_data(const std::string &ticker) const;
     };
+
 };

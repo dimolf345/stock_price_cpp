@@ -66,7 +66,9 @@ int main(int argc, char *argv[])
         const std::string api_key = read_api_key();
         const auto config = cli::parse_args(argc, argv);
         std::cout << "Monitoraggio di " << config.ticker
-                  << " ogni " << config.interval.count() << " secondi\n";
+                  << " ogni " << config.interval.count() << " secondi\n"
+                  << std::endl
+                  << "con limit " << config.limit;
     }
     catch (const std::exception &ex)
     {

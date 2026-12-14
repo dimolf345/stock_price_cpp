@@ -13,6 +13,7 @@ namespace cli
     {
         std::string ticker;
         std::chrono::seconds interval{60};
+        int limit{1};
     };
 
     Config parse_args(int argc, char *argv[]);
