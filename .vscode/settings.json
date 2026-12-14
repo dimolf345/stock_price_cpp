@@ -1,0 +1,11 @@
+{
+    "cmake.debugConfig": {
+        "cwd": "${workspaceFolder}",
+        "args": [
+            "--ticker",
+            "AAPL",
+            "--interval",
+            "10"
+        ]
+    }
+}
