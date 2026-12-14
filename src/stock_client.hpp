@@ -2,14 +2,14 @@
 
 #include <chrono>
 #include <string>
-#include <utility>
 namespace stock_client
 {
     class StockClient
     {
-        std::chrono::seconds timeout{10};
+        std::chrono::seconds timeout_{10};
         std::string base_url_;
-        std::string user_agent;
+        std::string user_agent_;
+        std::string api_key_;
 
     public:
         /**
@@ -21,10 +21,11 @@ namespace stock_client
          * Nota: dopo std::move(agent), `agent` non va più usato (è in uno stato valido ma non specificato).
          */
         explicit StockClient(
+            std::string api_key,
             std::chrono::seconds req_timeout = std::chrono::seconds{10},
-            std::string agent = "Mozilla/5.0") : timeout(req_timeout), user_agent(std::move(agent)) {};
+            std::string agent = "Mozilla/5.0");
 
-        void set_api_url(std::string &url);
+        void set_api_url(std::string url);
         /**
          * Ottimizzazione degli argomenti.
          * Passando ticker per reference e non per valore, non viene copiata

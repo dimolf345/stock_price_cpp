@@ -2,3 +2,4 @@ out
 .vs
 
 src/*.exe
+api_key.txt
