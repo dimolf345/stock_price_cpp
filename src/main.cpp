@@ -1,15 +1,74 @@
 #include "cli.hpp"
-
-#include <exception>
+#include "stock_client.hpp"
 #include <iostream>
 #include <filesystem>
 #include <fstream>
+#include <atomic>
+#include <thread>
+#include <csignal>
+#include <format>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 
 namespace
 {
     // `constexpr` indica che il valore è noto a tempo di compilazione (compile-time).
     // `std::string_view` è una vista non-proprietaria (zero allocazioni sull'heap).
     constexpr std::string_view whitespaces = "\t\r\n";
+
+    // Flag globale atomico per coordinare l'uscita pulita del loop su Ctrl+C (SIGINT):
+    // - `std::atomic<bool>` evita che il compilatore ottimizzi `while (g_running)` in un loop infinito,
+    // - garantisce letture/scritture thread-safe (su Windows i signal handler girano su un thread separato).
+    std::atomic<bool> g_running{true};
+
+    /**
+     * Signal handler registrato con `std::signal(SIGINT, handle_signal)`.
+     * Quando l'utente preme Ctrl+C, il SO invoca questa callback invece di terminare subito il processo.
+     * Regola di sicurezza: dentro un signal handler NON si fa I/O (std::cout) ne' allocazioni o throw;
+     * si imposta solo il flag atomico, lasciando al loop in `main()` l'uscita ordinata (eseguendo i distruttori RAII).
+     */
+    void handle_signal(int)
+    {
+        g_running = false;
+    }
+
+    /**
+     * Formatta e stampa una quotazione con data/orario italiano e prezzo a 2 decimali (C++20).
+     * - `std::chrono::floor<std::chrono::seconds>`: tronca le frazioni di secondo dal timestamp.
+     * - `std::chrono::zoned_time(locate_zone("Europe/Rome"), ...)`: converte il timestamp UTC
+     *   nel fuso orario italiano (CET/CEST), indipendentemente dal fuso del sistema operativo.
+     * - `std::format` (<format>): formattazione type-safe stile Python (`{:%Y-%m-%d %H:%M:%S %z}`, `{:.2f}`).
+     * - `std::endl`: oltre ad andare a capo forza il flush del buffer, utile prima di andare in sleep.
+     */
+    void print_quote(const stock_client::StockQuote &quote)
+    {
+        const auto rome_time = std::chrono::zoned_time{
+            std::chrono::locate_zone("Europe/Rome"),
+            std::chrono::floor<std::chrono::seconds>(quote.timestamp)};
+
+        const std::string quote_string = std::format(
+            "[{:%Y-%m-%d %H:%M:%S %z}] {} | Prezzo: {:.2f}",
+            rome_time, quote.ticker, quote.price);
+        std::cout << quote_string << std::endl;
+    }
+
+    /**
+     * Attende per `duration` restando reattiva a Ctrl+C (si interrompe entro ~200ms).
+     * - Usa `std::chrono::steady_clock` (cronometro monotono che non salta mai indietro,
+     *   a differenza di `system_clock` che puo' cambiare con ora legale o sincronizzazione NTP).
+     * - Dorme a piccoli passi di 200ms (`std::this_thread::sleep_for`) ricontrollando `g_running`
+     *   in modo da uscire quasi subito quando arriva SIGINT senza consumare CPU.
+     */
+    void sleep_interruptibile(std::chrono::seconds duration)
+    {
+        const auto deadline = std::chrono::steady_clock::now() + duration;
+
+        while (g_running && std::chrono::steady_clock::now() < deadline)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds{200});
+        }
+    }
 
     /**
      * Rimuove i caratteri di spaziatura all'inizio e alla fine della stringa.
@@ -61,14 +120,17 @@ namespace
 
 int main(int argc, char *argv[])
 {
+    std::signal(SIGINT, handle_signal);
     try
     {
-        const std::string api_key = read_api_key();
-        const auto config = cli::parse_args(argc, argv);
-        std::cout << "Monitoraggio di " << config.ticker
-                  << " ogni " << config.interval.count() << " secondi\n"
-                  << std::endl
-                  << "con limit " << config.limit;
+        const cli::Config config = cli::parse_args(argc, argv);
+        const stock_client::StockClient client{read_api_key(), config.limit};
+        while (g_running)
+        {
+            const auto quote = client.fetch_data(config.ticker);
+            print_quote(quote);
+            sleep_interruptibile(config.interval);
+        }
     }
     catch (const std::exception &ex)
     {

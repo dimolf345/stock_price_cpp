@@ -3,7 +3,7 @@
         "cwd": "${workspaceFolder}",
         "args": [
             "--ticker",
-            "AAPL",
+            "NQZ6",
             "--interval",
             "10",
             "--limit",

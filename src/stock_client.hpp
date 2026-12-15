@@ -14,7 +14,7 @@ namespace stock_client
     class StockClient
     {
         std::chrono::seconds timeout_{10};
-        std::string base_url_;
+        std::string base_url_ = "https://api.massive.com/futures/v1/aggs/";
         std::string user_agent_;
         std::string api_key_;
         int limit_{1};
@@ -30,8 +30,8 @@ namespace stock_client
          */
         explicit StockClient(
             std::string api_key,
-            std::chrono::seconds req_timeout = std::chrono::seconds{10},
             int limit = 1,
+            std::chrono::seconds req_timeout = std::chrono::seconds{10},
             std::string agent = "Mozilla/5.0");
 
         void set_api_url(std::string url);

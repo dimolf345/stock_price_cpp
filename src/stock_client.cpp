@@ -68,8 +68,8 @@ namespace
 
 stock_client::StockClient::StockClient(
     std::string api_key,
-    std::chrono::seconds req_timeout,
     int limit,
+    std::chrono::seconds req_timeout,
     std::string agent) : api_key_(std::move(api_key)), timeout_(req_timeout), limit_(limit), user_agent_(std::move(agent))
 {
     if (api_key_.empty())
@@ -77,7 +77,7 @@ stock_client::StockClient::StockClient(
         throw std::invalid_argument("api key non trovata!");
     }
 
-    if (limit_ < 1)
+    if (limit < 1)
     {
         throw std::invalid_argument("limit dev'essere >= 1");
     }

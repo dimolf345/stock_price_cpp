@@ -33,9 +33,9 @@
             "program": "${workspaceFolder}/out/build/x64-debug/stock-price.exe",
             "args": [
                 "--ticker",
-                "AAPL",
+                "NQZ6",
                 "--interval",
-                "10"
+                "60"
             ],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}"
